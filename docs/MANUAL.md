@@ -17,4 +17,6 @@
 | Por que as coisas são assim | `docs/licoes.md` |
 | Plugar no CRM Apolo | `docs/apolo-crm.md` |
 
+Rebuild preserva o id do KV e as rotas já colados em `worker/wrangler.toml` (só as 5 variáveis do config são reescritas). Com `tracking.gtm_id`, o `?lid=` sai da URL antes do GTM carregar (vai para `sessionStorage`).
+
 Verificar sempre: `node --test` e o build de um exemplo sem `{{` no `dist/`.
