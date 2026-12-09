@@ -1,7 +1,7 @@
 # TASKS — kit-webinario
 
 Atualizado: 2026-12-09 16:45 · Sessão/WP: WP1 construção do kit · Branch/commit: main
-Progresso: 90% · 0/1 WPs · próximo: auditoria de fechamento
+Progresso: 100% · 1/1 WPs · próximo: teste ponta a ponta com backend real (Pendente 1)
 Verificar: node --test && node scripts/build.mjs --config examples/exemplo-a/webinario.config.json
 
 ## Objetivo
@@ -10,8 +10,7 @@ Template repo privado: o dono manda o agente dele ler `INSTALL.md` e montar o pr
 Pronto = testes verdes, build sem `{{`, repo sem nome/ID real, INSTALL seguido do zero por um agente gera sala que builda.
 
 ## Estado agora
-Código, testes (35) e docs prontos e no remoto. INSTALL seguido do zero por agente Haiku num clone limpo: build ok.
-Falta a auditoria de fechamento.
+WP1 fechado. Auditoria: LIMPO (reauditoria do delta em 932a423; 41 testes). Próximo: Pendente 1.
 
 ## Decisões
 - Sala/captura/obrigado partem do funil de origem B (HTML puro, idêntico à produção); o fonte React do funil A nunca foi versionado, só o bundle minificado — dele vieram só conceitos (`.mostrar`/`.botao-cta`, `?lid=`). (09/12)
@@ -24,7 +23,7 @@ Falta a auditoria de fechamento.
 - Smoke headless da sala com `?preview=3000`: 25 mensagens, oferta aberta com `sck` no link.
 
 ## Em andamento
-- Reauditoria do delta (6 achados corrigidos, 41 testes).
+- Nada.
 
 ## Pendente (em ordem)
 1. Teste ponta a ponta com Apps Script + Worker + Turnstile + Resend reais num ambiente descartável — Claude, precisa de conta de teste.
