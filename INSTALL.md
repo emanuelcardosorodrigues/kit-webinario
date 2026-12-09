@@ -100,7 +100,7 @@ Esperado: `{"ok":true}` e uma linha na aba Comentarios. `{"ok":false,"error":"or
 3. Rebuild e republique as páginas. Checagem: `grep -c "cf-turnstile" dist/<slug_captura>/index.html` deve dar 1 ou mais; `curl` em `/api/lead` sem `ts` deve dar `{"ok":false,"error":"turnstile"}` (403).
 
 ### 4.4 Resend (opcional)
-Verifique o domínio no Resend, crie uma API key, `wrangler secret put RESEND_API_KEY`. O remetente vem de `worker.email_remetente` do config (formato `Nome <aula@dominio>`); rebuild e `wrangler deploy` de novo. A sequência: confirmação na hora e lembretes 60 min, 15 min, no início e 10 min depois (agendados via Resend). Checagem: cadastre um lead de teste e veja o e-mail com link da sala contendo `?lid=`.
+Verifique o domínio no Resend, crie uma API key, `wrangler secret put RESEND_API_KEY`. O remetente vem de `worker.email_remetente` do config (formato `Nome <aula@dominio>`); rebuild e `wrangler deploy` de novo (o rebuild só atualiza as variáveis do `wrangler.toml` existente; id do KV e rotas ficam). Os e-mails só saem com `RESEND_API_KEY` e `TURNSTILE_SECRET` configurados (sem Turnstile qualquer endereço dispararia 5 e-mails). A sequência: confirmação na hora e lembretes 60 min, 15 min, no início e 10 min depois (agendados via Resend). Checagem: cadastre um lead de teste e veja o e-mail com link da sala contendo `?lid=`.
 
 ### 4.5 Webhook (opcional)
 `wrangler secret put WEBHOOK_URL` e `WEBHOOK_SECRET`. O Worker faz `POST` JSON com header `X-Webhook-Secret` em lead, ficha e eventos de sala. Formato em `docs/contrato.md`; para o CRM Apolo veja `docs/apolo-crm.md`. Checagem: aponte para um receptor de teste e cadastre um lead.

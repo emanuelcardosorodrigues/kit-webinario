@@ -122,7 +122,7 @@ run('ficha chega com action ficha', [], async ({ call, sheetBody }) => {
   assert.equal(sheetBody().respostas.faturamento, '10k');
 });
 
-run('e-mails Resend: confirmacao + lembretes agendados com lid', [{ RESEND_API_KEY: 'k', SALA_URL: 'https://exemplo.com.br/sala/', MARCA_NOME: 'Marca', EVENTO_TITULO: 'Aula', EMAIL_REMETENTE: 'no-reply@exemplo.com.br' }], async ({ call, calls }) => {
+run('e-mails Resend: confirmacao + lembretes agendados com lid', [{ RESEND_API_KEY: 'k', TURNSTILE_SECRET: 't', SALA_URL: 'https://exemplo.com.br/sala/', MARCA_NOME: 'Marca', EVENTO_TITULO: 'Aula', EMAIL_REMETENTE: 'no-reply@exemplo.com.br' }], async ({ call, calls }) => {
   const aulaAt = new Date(Date.now() + 3 * 3600e3).toISOString();
   await call('/api/lead', { ...lead, aulaAt });
   const mails = calls.filter((c) => c.url.includes('resend')).map((c) => JSON.parse(c.init.body));
@@ -169,4 +169,26 @@ test('normalizePhone: BR, com 55, internacional, invalido', () => {
   assert.equal(normalizePhone('+55 11 98765-4321'), '+5511987654321');
   assert.equal(normalizePhone('+1 415 555 0101'), '+14155550101');
   assert.equal(normalizePhone('123'), '123');
+});
+
+const mailEnv = { RESEND_API_KEY: 'k', TURNSTILE_SECRET: 't', SALA_URL: 'https://exemplo.com.br/sala/', MARCA_NOME: 'Marca' };
+run('from do Resend: remetente ja com nome fica como esta', [{ ...mailEnv, EMAIL_REMETENTE: 'Marca <aula@exemplo.com>' }], async ({ call, calls }) => {
+  await call('/api/lead', lead);
+  assert.equal(JSON.parse(calls.find((c) => c.url.includes('resend')).init.body).from, 'Marca <aula@exemplo.com>');
+});
+run('from do Resend: endereco puro ganha o nome da marca', [{ ...mailEnv, EMAIL_REMETENTE: 'aula@exemplo.com' }], async ({ call, calls }) => {
+  await call('/api/lead', lead);
+  assert.equal(JSON.parse(calls.find((c) => c.url.includes('resend')).init.body).from, 'Marca <aula@exemplo.com>');
+});
+run('sem TURNSTILE_SECRET nao envia e-mail', [{ ...mailEnv, EMAIL_REMETENTE: 'aula@exemplo.com', TURNSTILE_SECRET: undefined }], async ({ call, calls }) => {
+  assert.equal((await call('/api/lead', lead)).status, 200);
+  assert.equal(calls.some((c) => c.url.includes('resend')), false);
+});
+run('SHEET_SECRET com "-" inicial chega intacto', [{ SHEET_SECRET: '-abc' }], async ({ call, sheetBody }) => {
+  await call('/api/comentario', { comentario: 'oi' });
+  assert.equal(sheetBody().secret, '-abc');
+});
+run('falhas de Turnstile contam no rate limit', [{ TURNSTILE_SECRET: 'x' }], async ({ call }) => {
+  for (let i = 0; i < 30; i++) assert.equal((await call('/api/lead', { ...lead, ts: 'bad' })).status, 403);
+  assert.equal((await call('/api/lead', { ...lead, ts: 'bad' })).status, 429);
 });

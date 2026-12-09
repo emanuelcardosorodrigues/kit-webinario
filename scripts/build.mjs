@@ -53,7 +53,7 @@ const brutos = {
   __simulive: simulive,
   __common: readFileSync(join(RAIZ, 'src/common.js'), 'utf8'),
   __marca_html: m.logo ? `<img src="${esc(m.logo)}" alt="${esc(m.nome)}">` : esc(m.nome),
-  __gtm: gtm ? `<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',${JSON.stringify(gtm)});</script>` : '',
+  __gtm: gtm ? `<script>(function(){try{var q=new URLSearchParams(location.search),l=q.get('lid');if(l){sessionStorage.setItem('kw_lid',l);q.delete('lid');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}})()</script><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',${JSON.stringify(gtm)});</script>` : '',
   __turnstile: key ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : '',
   __turnstile_widget: key ? `<div class="cf-turnstile" data-sitekey="${esc(key)}"></div>` : '',
   __ficha_campos: (cfg.ficha?.perguntas || []).map((q, i) => {
@@ -90,7 +90,13 @@ for (const nome of ['captura', 'sala', 'obrigado', 'ficha']) {
 const ex = join(RAIZ, 'worker/wrangler.toml.example');
 if (existsSync(ex)) {
   const toml = preencher(readFileSync(ex, 'utf8'), {}, 'worker/wrangler.toml.example', (t) => t.replace(/\\/g, '\\\\').replace(/"/g, '\\"'));
-  writeFileSync(join(RAIZ, 'worker/wrangler.toml'), toml);
+  const alvo = join(RAIZ, 'worker/wrangler.toml');
+  if (!existsSync(alvo)) writeFileSync(alvo, toml);
+  else {
+    // ja existe (id do KV, rotas colados pelo dono): so atualiza as variaveis vindas do config
+    const novo = Object.fromEntries(toml.split('\n').map((l) => l.match(/^(ALLOWED_ORIGINS|SALA_URL|MARCA_NOME|EVENTO_TITULO|EMAIL_REMETENTE) = .*$/)).filter(Boolean).map((m) => [m[1], m[0]]));
+    writeFileSync(alvo, readFileSync(alvo, 'utf8').replace(/^(ALLOWED_ORIGINS|SALA_URL|MARCA_NOME|EVENTO_TITULO|EMAIL_REMETENTE) = .*$/gm, (_, k) => novo[k]));
+  }
 } else aviso('worker/wrangler.toml.example nao existe: wrangler.toml nao gerado');
 
 /* ===== nada de marcador sobrando ===== */

@@ -71,7 +71,7 @@ async function sheet(env, payload) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     redirect: 'follow',
-    body: JSON.stringify(safe({ secret: env.SHEET_SECRET, ...payload })),
+    body: JSON.stringify({ ...safe(payload), secret: env.SHEET_SECRET }), // secret fora do safe(): "-abc" nao pode virar "'-abc"
   });
   if (!r.ok) throw new Error('sheet ' + r.status);
 }
@@ -113,7 +113,8 @@ export function sequencia(titulo) {
 async function enviarEmails(env, lead, aulaAt) {
   if (!env.RESEND_API_KEY || !lead.email || !env.SALA_URL) return;
   const marca = env.MARCA_NOME || '';
-  const from = env.EMAIL_REMETENTE ? (marca ? `${marca} <${env.EMAIL_REMETENTE}>` : env.EMAIL_REMETENTE) : null;
+  const rem = env.EMAIL_REMETENTE;
+  const from = rem ? (rem.includes('<') || !marca ? rem : `${marca} <${rem}>`) : null;
   if (!from) return;
   const link = env.SALA_URL + (env.SALA_URL.includes('?') ? '&' : '?') + 'lid=' + encodeLid(lead);
   const base = Date.parse(aulaAt || '');
@@ -127,11 +128,12 @@ async function enviarEmails(env, lead, aulaAt) {
       payload.scheduled_at = new Date(t).toISOString();
     }
     try {
-      await fetch('https://api.resend.com/emails', {
+      const r = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
+      if (!r.ok) console.log('resend falhou', r.status);
     } catch (_) {}
     await new Promise((r) => setTimeout(r, env.EMAIL_GAP_MS ?? 600)); // limite de taxa do Resend
   }
@@ -164,10 +166,10 @@ export default {
     try { body = await request.json(); } catch (_) { return out({ ok: false, error: 'json' }, 400); }
     if (!body || typeof body !== 'object') return out({ ok: false, error: 'json' }, 400);
 
+    try { await env.RL.put(rlKey, String(count + 1), { expirationTtl: RL_WINDOW }); } catch (_) {} // conta antes do Turnstile: falhas tambem contam
     if (path === '/api/lead' || path === '/api/ficha') {
       if (!(await verifyTurnstile(env.TURNSTILE_SECRET, body.ts, ip))) return out({ ok: false, error: 'turnstile' }, 403);
     }
-    try { await env.RL.put(rlKey, String(count + 1), { expirationTtl: RL_WINDOW }); } catch (_) {}
 
     const pagina = sanitize(body.pagina, MAX.pagina);
     const nome = sanitize(body.nome, MAX.nome);
@@ -212,7 +214,7 @@ export default {
     const aulaAt = sanitize(body.aulaAt, 40);
     try { await sheet(env, { action: 'lead', ...lead, pagina, params, aulaAt, ip }); } catch (_) {}
     webhook(env, ctx, 'lead', pagina, lead, params, { aulaAt });
-    if (env.RESEND_API_KEY) ctx.waitUntil(enviarEmails(env, lead, aulaAt).catch(() => {}));
+    if (env.RESEND_API_KEY && env.TURNSTILE_SECRET) ctx.waitUntil(enviarEmails(env, lead, aulaAt).catch(() => {}));
     return out({ ok: true }, 200);
   },
 };

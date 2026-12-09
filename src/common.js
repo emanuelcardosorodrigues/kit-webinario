@@ -6,12 +6,16 @@ const dl = (o) => { (window.dataLayer = window.dataLayer || []).push(o); };
 const PARAMS = paramsDe(location.search, C.tracking.params);
 const queryDe = (o) => new URLSearchParams(o).toString();
 
-// ?lid= grava a identidade em localStorage["kw_lead"] e sai da URL
+// ?lid= (ou kw_lid do sessionStorage, guardado pelo script do <head> antes do GTM) grava a identidade em localStorage["kw_lead"] e sai da URL
 function carregarLead() {
-  const q = new URLSearchParams(location.search), lid = q.get('lid');
+  const q = new URLSearchParams(location.search);
+  let lid = q.get('lid');
+  try { lid = lid || sessionStorage.getItem('kw_lid'); sessionStorage.removeItem('kw_lid'); } catch (_) {}
   if (lid) {
     const l = decodeLid(lid);
     if (l && (l.email || l.nome)) lsSet('kw_lead', JSON.stringify(l));
+  }
+  if (q.has('lid')) {
     q.delete('lid');
     const s = q.toString();
     history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);

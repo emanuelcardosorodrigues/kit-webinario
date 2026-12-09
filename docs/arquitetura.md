@@ -12,11 +12,11 @@ anúncio/link (utm_*, sck, xcod, fbclid, gclid)
   WORKER (origem permitida? rate limit? Turnstile?)
         |-- Apps Script -> planilha, aba Leads
         |-- webhook (opcional) tipo "lead"
-        '-- Resend (opcional): confirmação + lembretes, link da sala com ?lid=
+        '-- Resend (opcional, exige Turnstile): confirmação + lembretes, link da sala com ?lid=
         |
         |  redirect para a sala (ou obrigado) com ?lid=<base64url>&<params>
         v
-  SALA  /<slug_sala>/              lê ?lid=, grava localStorage["kw_lead"], tira ?lid= da URL
+  SALA  /<slug_sala>/              lê ?lid=, grava localStorage["kw_lead"], tira ?lid= da URL (com GTM, um script antes dele já o move para sessionStorage)
         |-- relógio decide: contagem, ao vivo (entra na posição) ou encerrado
         |-- chat roteirizado (chat.json) até a posição atual
         |-- comentário do visitante: aparece só na tela dele

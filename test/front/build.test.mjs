@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync, readdirSync, writeFileSync, mkdtempSync, copyFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdtempSync, copyFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,4 +37,24 @@ test('config sem campo obrigatorio falha com erro claro', () => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /evento\.horario/);
   assert.match(r.stderr, /player\.tipo/);
+});
+
+test('rebuild preserva id do KV e rotas do wrangler.toml, atualiza so as variaveis', () => {
+  const alvo = join(RAIZ, 'worker/wrangler.toml');
+  const antes = existsSync(alvo) ? readFileSync(alvo, 'utf8') : null;
+  try {
+    rmSync(alvo, { force: true });
+    assert.equal(build('examples/exemplo-a/webinario.config.json').status, 0);
+    const t1 = readFileSync(alvo, 'utf8');
+    assert.match(t1, /<preencha>/);
+    writeFileSync(alvo, t1.replace('<preencha>', 'abc123') + '\nroutes = [{ pattern = "api.exemplo.com/*" }]\n');
+    assert.equal(build('examples/exemplo-b/webinario.config.json').status, 0);
+    const t2 = readFileSync(alvo, 'utf8');
+    const nomeB = JSON.parse(readFileSync(join(RAIZ, 'examples/exemplo-b/webinario.config.json'), 'utf8')).marca.nome;
+    assert.match(t2, /abc123/);
+    assert.match(t2, /api\.exemplo\.com\/\*/);
+    assert.ok(t2.includes(`MARCA_NOME = "${nomeB}"`));
+  } finally {
+    if (antes === null) rmSync(alvo, { force: true }); else writeFileSync(alvo, antes);
+  }
 });

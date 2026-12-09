@@ -1,6 +1,6 @@
 # TASKS — kit-webinario
 
-Atualizado: 2026-12-09 16:30 · Sessão/WP: WP1 construção do kit · Branch/commit: main
+Atualizado: 2026-12-09 16:45 · Sessão/WP: WP1 construção do kit · Branch/commit: main
 Progresso: 90% · 0/1 WPs · próximo: auditoria de fechamento
 Verificar: node --test && node scripts/build.mjs --config examples/exemplo-a/webinario.config.json
 
@@ -24,7 +24,7 @@ Falta a auditoria de fechamento.
 - Smoke headless da sala com `?preview=3000`: 25 mensagens, oferta aberta com `sck` no link.
 
 ## Em andamento
-- Auditoria de fechamento.
+- Reauditoria do delta (6 achados corrigidos, 41 testes).
 
 ## Pendente (em ordem)
 1. Teste ponta a ponta com Apps Script + Worker + Turnstile + Resend reais num ambiente descartável — Claude, precisa de conta de teste.
