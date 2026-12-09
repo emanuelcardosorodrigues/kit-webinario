@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{evento.titulo}} · {{marca.nome}}</title>
+<style>{{__css}}</style>
+{{__gtm}}
+</head>
+<body>
+<header class="top"><div class="brand">{{__marca_html}}</div><span id="badge" class="muted"></span></header>
+<main>
+<section id="wait" class="wait box">
+<p class="eyebrow" id="wEye">Aula ao vivo</p>
+<h1 id="wTitle">A aula começa em</h1>
+<div class="cd" role="timer">
+<div class="u"><span class="v" id="cdD">00</span><span class="l">dias</span></div>
+<div class="u"><span class="v" id="cdH">00</span><span class="l">horas</span></div>
+<div class="u"><span class="v" id="cdM">00</span><span class="l">min</span></div>
+<div class="u"><span class="v" id="cdS">00</span><span class="l">seg</span></div>
+</div>
+<p id="wDate"></p>
+<p class="muted">Fique nesta página. Na hora marcada a aula começa sozinha.</p>
+</section>
+<section id="room" class="room" hidden>
+<div>
+<div class="box pbox"><div class="pmount" id="pmount"></div></div>
+<div class="box offer esconder botao-cta" id="offer" hidden><a class="btn" id="cta" rel="noopener" target="_blank">{{oferta.texto_botao}}</a></div>
+</div>
+<aside class="box chat" aria-label="Chat da aula">
+<h2>Chat da aula</h2>
+<div id="feed" role="log" aria-live="polite"></div>
+<form id="cf" autocomplete="off"><input id="ci" maxlength="240" placeholder="Escreva aqui..." aria-label="Escreva uma mensagem"><button class="btn" type="submit">Enviar</button></form>
+</aside>
+</section>
+</main>
+<footer>{{marca.nome}} · Este site não faz parte do Facebook nem é endossado pela Meta.</footer>
+<script>
+(function(){
+const C = {{__cfg}};
+{{__simulive}}
+{{__common}}
+
+/* ===== Player: adaptador com a mesma interface {montar, time, seek, duracao} ===== */
+// montar(el, onTime) coloca o player em `el`; onTime(t) avisa a posicao do video em segundos.
+const PLAYERS = {
+  vturb: {
+    montar(el, onTime) {
+      const p = C.player, v = document.createElement('vturb-smartplayer');
+      v.id = 'vid-' + p.id; v.style.display = 'block';
+      el.appendChild(v);
+      const s = document.createElement('script');
+      s.src = 'https://scripts.converteai.net/' + p.conta + '/players/' + p.id + '/v4/player.js'; s.async = true;
+      document.head.appendChild(s);
+      v.addEventListener('video:timeupdate', (e) => onTime(e && e.detail && typeof e.detail.time === 'number' ? e.detail.time : v.currentTime || 0));
+      this.el = v;
+    },
+    time() { try { return this.el.currentTime || 0; } catch (_) { return 0; } },
+    seek(s) { try { this.el.seek(s); } catch (_) {} },
+    duracao() { try { return this.el.duration || 0; } catch (_) { return 0; } },
+  },
+  youtube: {
+    montar(el, onTime) {
+      const d = document.createElement('div'); el.appendChild(d);
+      const iniciar = () => {
+        this.yt = new YT.Player(d, { videoId: C.player.id, playerVars: { autoplay: 1, playsinline: 1, rel: 0 } });
+        setInterval(() => onTime(this.time()), 500);
+      };
+      if (window.YT && YT.Player) return iniciar();
+      window.onYouTubeIframeAPIReady = iniciar;
+      const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+    },
+    time() { try { return this.yt.getCurrentTime() || 0; } catch (_) { return 0; } },
+    seek(s) { try { this.yt.seekTo(s, true); } catch (_) {} },
+    duracao() { try { return this.yt.getDuration() || 0; } catch (_) { return 0; } },
+  },
+  mp4: {
+    montar(el, onTime) {
+      const v = document.createElement('video');
+      v.src = C.player.src; v.controls = true; v.autoplay = true; v.playsInline = true;
+      v.addEventListener('timeupdate', () => onTime(v.currentTime));
+      el.appendChild(v); this.el = v;
+    },
+    time() { return this.el ? this.el.currentTime : 0; },
+    seek(s) { try { this.el.currentTime = s; } catch (_) {} },
+    duracao() { return this.el && isFinite(this.el.duration) ? this.el.duration : 0; },
+  },
+};
+const player = PLAYERS[C.player.tipo];
+const SEMPLAYER = !(C.player.tipo === 'mp4' ? C.player.src : C.player.id);
+
+/* ===== Estado ===== */
+const qs = new URLSearchParams(location.search);
+const PV = qs.has('preview') ? Math.max(0, Number(qs.get('preview')) || 0) : null; // ?preview=<segundos>: entra nessa posicao, sem eventos
+const T0 = Date.now();
+const DUR = C.evento.duracao_min * 60;
+const PITCH = mmss(C.evento.pitch);
+function sessao() {
+  if (PV == null) return estado(Date.now(), C.evento);
+  const inicio = T0 - PV * 1000, fim = inicio + DUR * 1000, n = Date.now();
+  return n < fim ? { estado: 'ao_vivo', inicio, fim, posicao: posicao(n, { inicio, fim }) } : { estado: 'encerrado', proxima: null };
+}
+
+/* ===== Chat ===== */
+let CHAT = [], mostradas = 0, vt = null, ultimoSeek = 0;
+const feed = $('feed');
+const NOME = (LEAD.nome || 'Você').trim().split(/\s+/)[0].slice(0, 30);
+function add(n, m, meu) {
+  const perto = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
+  const d = document.createElement('div'); d.className = 'msg' + (meu ? ' me' : '');
+  const b = document.createElement('b'); b.textContent = n; // textContent: nunca HTML
+  d.append(b, document.createTextNode(m));
+  feed.appendChild(d);
+  while (feed.childNodes.length > 150) feed.removeChild(feed.firstChild);
+  if (meu || perto) feed.scrollTop = feed.scrollHeight;
+}
+function syncChat(t) {
+  const v = mensagensVisiveis(CHAT, t);
+  if (v.length < mostradas || v.length - mostradas > 20) { feed.textContent = ''; v.slice(-40).forEach((c) => add(c.n, c.m)); }
+  else v.slice(mostradas).forEach((c) => add(c.n, c.m));
+  mostradas = v.length;
+}
+fetch('chat.json').then((r) => r.json()).then((j) => { CHAT = j; }).catch(() => {});
+$('cf').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const i = $('ci'), m = i.value.trim().slice(0, 240);
+  if (!m) return;
+  add(NOME, m, true); i.value = ''; // so na tela de quem escreveu
+  if (PV == null) post('/api/comentario', { comentario: m, minutagem: fmtMmss(tempo()), pagina: C.slug, nome: LEAD.nome || '', email: LEAD.email || '', telefone: LEAD.telefone || '' });
+});
+
+/* ===== Oferta ===== */
+const offer = $('offer');
+let ofertaAberta = false;
+$('cta').href = linkCheckout(C.oferta.url_checkout, PARAMS, C.tracking.sck);
+function abrirOferta() {
+  if (ofertaAberta) return;
+  ofertaAberta = true; offer.hidden = false;
+  dl({ event: 'offer_view', page_slug: C.slug });
+}
+// o painel da vTurb tambem pode liberar o botao pela classe `mostrar`
+new MutationObserver(() => { if (offer.classList.contains('mostrar')) abrirOferta(); }).observe(offer, { attributes: true, attributeFilter: ['class'] });
+$('cta').addEventListener('click', () => dl({ event: 'cta_click', page_slug: C.slug }));
+
+/* ===== Eventos de sala -> /api/evento (so com e-mail conhecido; nunca no preview) ===== */
+let visivelMs = 0, ultimoTick = Date.now(), enviado = 0, sessaoKey = '';
+const evento = (nome, keep) => {
+  if (PV != null || !LEAD.email) return;
+  post('/api/evento', { evento: nome, pagina: C.slug, email: LEAD.email, segundos: Math.floor(visivelMs / 1000), params: PARAMS }, keep);
+};
+function unaVez(nome, k) { // 1x por sessao e aparelho
+  const key = 'kw_' + k + '_' + sessaoKey;
+  if (PV != null || lsGet(key)) return;
+  lsSet(key, '1'); evento(nome);
+}
+function acumular() {
+  const n = Date.now();
+  if (document.visibilityState !== 'hidden' && n - ultimoTick < 5000 && modo === 'ao_vivo') visivelMs += n - ultimoTick;
+  ultimoTick = n;
+  if (sessaoKey && visivelMs >= 10000) unaVez('sala_entrou', 'e');
+}
+function enviarTempo() { acumular(); const s = Math.floor(visivelMs / 1000); if (s > enviado) { enviado = s; evento('sala_tempo', true); } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') enviarTempo(); });
+addEventListener('pagehide', enviarTempo);
+setInterval(enviarTempo, 300000);
+
+/* ===== Relogio ===== */
+let modo = '', montado = false, tAnt = null;
+const dois = (n) => String(n).padStart(2, '0');
+function tempo() { return vt != null && vt > 0 ? vt : sessaoAtual.posicao; }
+let sessaoAtual = sessao();
+function mudarModo(m) {
+  if (m === modo) return;
+  const era = modo; modo = m;
+  const vivo = m === 'ao_vivo';
+  $('wait').hidden = vivo; $('room').hidden = !vivo;
+  if (era === 'ao_vivo' && !vivo) { enviarTempo(); $('pmount').textContent = ''; montado = false; vt = null; }
+  if (vivo) {
+    const d = new Date(sessaoAtual.inicio);
+    sessaoKey = new Intl.DateTimeFormat('en-CA', { timeZone: C.evento.fuso }).format(d);
+    $('badge').innerHTML = '<span class="live"></span>Ao vivo';
+    if (!montado) {
+      montado = true;
+      if (SEMPLAYER) $('pmount').innerHTML = '<div class="ph">Player não configurado</div>';
+      else player.montar($('pmount'), (t) => { vt = t; });
+    }
+  } else {
+    $('badge').textContent = m === 'encerrado' ? 'Encerrada' : '';
+    $('wEye').textContent = m === 'encerrado' ? 'Aula encerrada' : 'Aula ao vivo';
+    $('wTitle').textContent = m === 'encerrado' ? 'A aula de hoje terminou' : 'A aula começa em';
+  }
+}
+function tick() {
+  sessaoAtual = sessao();
+  mudarModo(sessaoAtual.estado);
+  if (modo === 'ao_vivo') {
+    const alvo = sessaoAtual.posicao, t = tempo();
+    // entra na posicao do relogio; corrige quem se desviou
+    if (!SEMPLAYER && vt != null && Date.now() - ultimoSeek > 3000 && Math.abs(vt - alvo) > 15 && alvo < (player.duracao() || DUR)) { ultimoSeek = Date.now(); player.seek(alvo); }
+    syncChat(t);
+    if (ofertaLiberada(t, C.oferta.libera_em)) abrirOferta();
+    if (tAnt != null && tAnt < PITCH && t >= PITCH && t - tAnt < 5) unaVez('pitch_presente', 'p'); // estava na sala quando o pitch passou
+    tAnt = t;
+    acumular();
+    return;
+  }
+  const prox = sessaoAtual.proxima;
+  if (!prox) return;
+  const d = Math.max(0, Math.floor((prox.inicio - Date.now()) / 1000));
+  $('cdD').textContent = dois(Math.floor(d / 86400)); $('cdH').textContent = dois(Math.floor(d % 86400 / 3600));
+  $('cdM').textContent = dois(Math.floor(d % 3600 / 60)); $('cdS').textContent = dois(d % 60);
+  $('wDate').textContent = rotuloData(prox.inicio, C.evento.fuso) + ' (' + C.evento.fuso + ')';
+}
+tick(); setInterval(tick, 500);
+})();
+</script>
+</body>
+</html>

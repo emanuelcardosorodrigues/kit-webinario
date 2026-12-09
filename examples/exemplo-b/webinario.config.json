@@ -1,0 +1,90 @@
+{
+  "marca": {
+    "nome": "Caixa Clara",
+    "apresentador": "Bruno Exemplo",
+    "cor_primaria": "#2f9e44",
+    "cor_fundo": "#0f1115",
+    "cor_texto": "#f2f2f2",
+    "logo": "",
+    "foto": ""
+  },
+  "evento": {
+    "titulo": "Aula ao vivo: organize suas finanças em 60 minutos",
+    "horario": "19:30",
+    "fuso": "America/Sao_Paulo",
+    "dias": [
+      3
+    ],
+    "duracao_min": 60,
+    "pitch": "47:00",
+    "chat": "chat.json"
+  },
+  "player": {
+    "tipo": "youtube",
+    "conta": "",
+    "id": "EXEMPLO_VIDEO",
+    "src": ""
+  },
+  "oferta": {
+    "texto_botao": "Quero a consultoria",
+    "url_checkout": "https://pay.exemplo.com/checkout",
+    "libera_em": "47:00"
+  },
+  "paginas": {
+    "base_url": "https://exemplo.com",
+    "slug_captura": "financas",
+    "slug_sala": "financas-ao-vivo",
+    "slug_obrigado": "financas-obrigado",
+    "slug_ficha": "financas-ficha",
+    "apos_captura": "sala"
+  },
+  "backend": {
+    "api_base": "https://api.exemplo.com",
+    "turnstile_site_key": ""
+  },
+  "tracking": {
+    "gtm_id": "",
+    "params": [
+      "utm_*",
+      "sck",
+      "xcod",
+      "fbclid",
+      "gclid"
+    ],
+    "sck": {
+      "modo": "repassar",
+      "valor": "sala-pitch"
+    }
+  },
+  "ficha": {
+    "titulo": "Ficha de aplicação",
+    "perguntas": [
+      {
+        "id": "momento",
+        "rotulo": "Em que momento você está hoje?",
+        "tipo": "longo"
+      },
+      {
+        "id": "objetivo",
+        "rotulo": "Qual resultado você quer nos próximos 90 dias?",
+        "tipo": "longo"
+      },
+      {
+        "id": "investimento",
+        "rotulo": "Quanto pode investir agora?",
+        "tipo": "opcoes",
+        "opcoes": [
+          "Até R$ 500",
+          "R$ 500 a R$ 2.000",
+          "Acima de R$ 2.000"
+        ]
+      }
+    ]
+  },
+  "worker": {
+    "allowed_origins": [
+      "https://exemplo.com"
+    ],
+    "email_remetente": "Sua Marca <aula@exemplo.com>"
+  }
+}

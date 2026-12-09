@@ -1,0 +1,25 @@
+# Preenchido por scripts/build.mjs a partir de webinario.config.json -> worker/wrangler.toml.
+# Segredos (uma vez, dentro de worker/):
+#   wrangler secret put APPS_SCRIPT_URL      # URL /exec do Apps Script
+#   wrangler secret put SHEET_SECRET         # mesmo valor da Script Property SHEET_SECRET
+#   wrangler secret put TURNSTILE_SECRET     # opcional; vazio = sem Turnstile
+#   wrangler secret put RESEND_API_KEY       # opcional; sem ele nao ha e-mail
+#   wrangler secret put WEBHOOK_URL          # opcional
+#   wrangler secret put WEBHOOK_SECRET       # opcional
+# KV: wrangler kv namespace create RL  -> cole o id abaixo.
+name = "webinario-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# routes = [{ pattern = "api.exemplo.com.br/*", zone_name = "exemplo.com.br" }]
+
+[vars]
+ALLOWED_ORIGINS = "{{worker.allowed_origins}}"
+SALA_URL = "{{_sala_url}}"
+MARCA_NOME = "{{marca.nome}}"
+EVENTO_TITULO = "{{evento.titulo}}"
+EMAIL_REMETENTE = "{{worker.email_remetente}}"
+
+[[kv_namespaces]]
+binding = "RL"
+id = "<preencha>"

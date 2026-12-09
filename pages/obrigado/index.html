@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Inscrição confirmada · {{marca.nome}}</title>
+<style>{{__css}}</style>
+{{__gtm}}
+</head>
+<body>
+<header class="top"><div class="brand">{{__marca_html}}</div></header>
+<main>
+<div class="box narrow" style="text-align:center">
+<p class="eyebrow">Inscrição confirmada</p>
+<h1><span id="nome">Tudo certo</span>!</h1>
+<p>Sua vaga na aula <b>{{evento.titulo}}</b> está garantida.</p>
+<p class="muted" id="quando"></p>
+<a class="btn" id="ir" href="#">Ir para a sala</a>
+</div>
+</main>
+<footer>{{marca.nome}}</footer>
+<script>
+(function(){
+const C = {{__cfg}};
+{{__simulive}}
+{{__common}}
+const s = estado(Date.now(), C.evento);
+if (LEAD.nome) $('nome').textContent = LEAD.nome.split(/\s+/)[0];
+if (s.proxima) $('quando').textContent = (s.estado === 'ao_vivo' ? 'No ar agora. Próxima: ' : 'Começa ') + rotuloData(s.proxima.inicio, C.evento.fuso) + ' (' + C.evento.fuso + ').';
+$('ir').href = C.urls.sala + '?' + queryDe({ ...PARAMS, ...(LEAD.email || LEAD.nome ? { lid: encodeLid(LEAD) } : {}) });
+dl({ event: 'obrigado_view', page_slug: C.slug });
+})();
+</script>
+</body>
+</html>

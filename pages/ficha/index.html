@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{ficha.titulo}} · {{marca.nome}}</title>
+<style>{{__css}}</style>
+{{__gtm}}
+{{__turnstile}}
+</head>
+<body>
+<header class="top"><div class="brand">{{__marca_html}}</div></header>
+<main>
+<div class="box narrow">
+<h1>{{ficha.titulo}}</h1>
+<form id="f" novalidate>
+<div class="fld"><label for="n">Nome</label><input id="n" name="nome" autocomplete="name" required></div>
+<div class="fld"><label for="e">E-mail</label><input id="e" name="email" type="email" autocomplete="email" required></div>
+<div class="fld"><label for="w">WhatsApp</label><input id="w" name="telefone" type="tel" autocomplete="tel" required></div>
+{{__ficha_campos}}
+<div class="hp" aria-hidden="true"><label>Site<input name="website" tabindex="-1" autocomplete="off"></label></div>
+{{__turnstile_widget}}
+<p class="err" role="alert"></p>
+<button class="btn" type="submit">Enviar ficha</button>
+</form>
+<p id="ok" class="eyebrow" hidden>Ficha recebida. Entraremos em contato.</p>
+</div>
+</main>
+<footer>{{marca.nome}}</footer>
+<script>
+(function(){
+const C = {{__cfg}};
+{{__simulive}}
+{{__common}}
+const f = $('f');
+for (const k of ['nome', 'email', 'telefone']) if (LEAD[k]) f[k].value = LEAD[k];
+enviarForm(f, '/api/ficha', (form) => {
+  const nome = form.nome.value.trim(), email = form.email.value.trim(), telefone = form.telefone.value.trim();
+  if (!nome || !/^\S+@\S+\.\S+$/.test(email)) { form.querySelector('.err').textContent = 'Informe nome e e-mail válidos.'; return null; }
+  const respostas = {};
+  for (const el of form.querySelectorAll('[data-q]')) respostas[el.dataset.q] = el.value.trim();
+  return { nome, email, telefone, pagina: C.slug, respostas, params: PARAMS };
+}, () => { f.hidden = true; $('ok').hidden = false; dl({ event: 'ficha_enviada', page_slug: C.slug }); });
+})();
+</script>
+</body>
+</html>

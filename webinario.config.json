@@ -1,0 +1,60 @@
+{
+  "marca": {
+    "nome": "Sua Marca",
+    "apresentador": "Seu Nome",
+    "cor_primaria": "#e8590c",
+    "cor_fundo": "#0f1115",
+    "cor_texto": "#f2f2f2",
+    "logo": "",
+    "foto": ""
+  },
+  "evento": {
+    "titulo": "Aula ao vivo: o método em 60 minutos",
+    "horario": "20:00",
+    "fuso": "America/Sao_Paulo",
+    "dias": [0, 1, 2, 3, 4, 5, 6],
+    "duracao_min": 60,
+    "pitch": "47:00",
+    "chat": "examples/exemplo-a/chat.json"
+  },
+  "player": {
+    "tipo": "vturb",
+    "conta": "",
+    "id": "",
+    "src": ""
+  },
+  "oferta": {
+    "texto_botao": "Quero participar",
+    "url_checkout": "https://pay.exemplo.com/checkout",
+    "libera_em": "47:00"
+  },
+  "paginas": {
+    "base_url": "https://exemplo.com",
+    "slug_captura": "aula",
+    "slug_sala": "aula-ao-vivo",
+    "slug_obrigado": "aula-obrigado",
+    "slug_ficha": "aula-ficha",
+    "apos_captura": "sala"
+  },
+  "backend": {
+    "api_base": "https://api.exemplo.com",
+    "turnstile_site_key": ""
+  },
+  "tracking": {
+    "gtm_id": "",
+    "params": ["utm_*", "sck", "xcod", "fbclid", "gclid"],
+    "sck": { "modo": "repassar", "valor": "sala-pitch" }
+  },
+  "ficha": {
+    "titulo": "Ficha de aplicação",
+    "perguntas": [
+      { "id": "momento", "rotulo": "Em que momento você está hoje?", "tipo": "longo" },
+      { "id": "objetivo", "rotulo": "Qual resultado você quer nos próximos 90 dias?", "tipo": "longo" },
+      { "id": "investimento", "rotulo": "Quanto pode investir agora?", "tipo": "opcoes", "opcoes": ["Até R$ 500", "R$ 500 a R$ 2.000", "Acima de R$ 2.000"] }
+    ]
+  },
+  "worker": {
+    "allowed_origins": ["https://exemplo.com"],
+    "email_remetente": "Sua Marca <aula@exemplo.com>"
+  }
+}

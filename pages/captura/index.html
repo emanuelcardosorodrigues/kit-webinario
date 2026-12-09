@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{evento.titulo}} · {{marca.nome}}</title>
+<style>{{__css}}</style>
+{{__gtm}}
+{{__turnstile}}
+</head>
+<body>
+<header class="top"><div class="brand">{{__marca_html}}</div></header>
+<main>
+<div class="box narrow">
+<p class="eyebrow">Aula gratuita ao vivo</p>
+<h1>{{evento.titulo}}</h1>
+<p class="muted">Com {{marca.apresentador}} · <span id="quando">carregando horário...</span></p>
+<form id="f" novalidate>
+<div class="fld"><label for="n">Seu nome</label><input id="n" name="nome" autocomplete="given-name" required></div>
+<div class="fld"><label for="w">Seu WhatsApp</label><input id="w" name="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(DDD) 90000-0000" required></div>
+<div class="fld"><label for="e">Seu melhor e-mail</label><input id="e" name="email" type="email" autocomplete="email" required></div>
+<div class="hp" aria-hidden="true"><label>Site<input name="website" tabindex="-1" autocomplete="off"></label></div>
+{{__turnstile_widget}}
+<p class="err" role="alert"></p>
+<button class="btn" type="submit">Quero participar</button>
+</form>
+</div>
+</main>
+<footer>{{marca.nome}} · Este site não faz parte do Facebook nem é endossado pela Meta.</footer>
+<script>
+(function(){
+const C = {{__cfg}};
+{{__simulive}}
+{{__common}}
+const s = estado(Date.now(), C.evento);
+const alvo = s.estado === 'ao_vivo' ? 'agora' : s.proxima && rotuloData(s.proxima.inicio, C.evento.fuso);
+$('quando').textContent = alvo ? (alvo === 'agora' ? 'no ar agora' : alvo + ' (' + C.evento.fuso + ')') : 'em breve';
+const f = $('f');
+if (LEAD.nome) f.nome.value = LEAD.nome;
+if (LEAD.email) f.email.value = LEAD.email;
+if (LEAD.telefone) f.telefone.value = LEAD.telefone;
+enviarForm(f, '/api/lead', (form) => {
+  const nome = form.nome.value.trim(), email = form.email.value.trim(), telefone = form.telefone.value.trim();
+  if (!nome || !/^\S+@\S+\.\S+$/.test(email) || telefone.replace(/\D/g, '').length < 10) { form.querySelector('.err').textContent = 'Confira nome, WhatsApp (com DDD) e e-mail.'; return null; }
+  const prox = estado(Date.now(), C.evento).proxima;
+  return { nome, email, telefone, pagina: C.slug, params: PARAMS, aulaAt: prox ? new Date(prox.inicio).toISOString() : '' };
+}, (b) => {
+  lsSet('kw_lead', JSON.stringify({ nome: b.nome, email: b.email, telefone: b.telefone }));
+  dl({ event: 'lead', page_slug: C.slug });
+  location.href = C.urls[C.paginas.apos_captura] + '?' + queryDe({ ...PARAMS, lid: encodeLid(b) });
+});
+})();
+</script>
+</body>
+</html>
