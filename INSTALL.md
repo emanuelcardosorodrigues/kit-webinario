@@ -54,6 +54,8 @@ python3 -m http.server 8080 --directory dist
 ```
 Abra `http://localhost:8080/<slug_sala>/?preview=3000`. Esperado: sala carrega, vídeo/placeholder, chat com mensagens até o segundo 3000, botão de oferta ativo (se `libera_em` ≤ 50:00). Senão: confira `dist/<slug_sala>/chat.json` existe e o console do navegador.
 
+Sem backend, o build ainda exige `backend.api_base`, `worker.allowed_origins` e `worker.email_remetente`: deixe os placeholders do exemplo (`https://api.exemplo.com`, `Sua Marca <aula@exemplo.com>`), que nada envia e-mail sem o Worker. O build também gera `worker/wrangler.toml` (fica no `.gitignore`); ignore neste modo.
+
 Neste modo, os formulários (captura, ficha) falham ao enviar, pois não há `/api/*`. Serve para validar visual, relógio e chat. Para publicar assim, ponha `dist/` em qualquer hospedagem estática e pare aqui.
 
 ## 4. Backend opcional
@@ -121,6 +123,6 @@ grep -rc "{{" dist | grep -v ":0" ; echo fim
 ```
 Esperado: `# pass 35`, `# fail 0`; build com `ok:`; o `grep` não lista arquivo nenhum antes de `fim`. (Para um total, `grep -rc "{{" dist` imprime `:0` em cada arquivo; qualquer número maior é marcador sem preencher.)
 
-Abra a sala sem parâmetro (contagem ou ao vivo, conforme o relógio) e com `?preview=3000` (pitch liberado). Confira em `dist/<slug_sala>/index.html` que o botão aponta para a URL de checkout do dono com `sck`.
+Abra a sala sem parâmetro (contagem ou ao vivo, conforme o relógio) e com `?preview=3000` (pitch liberado). No navegador, com `?preview=3000`, passe o mouse no botão da oferta: o link é a URL de checkout do dono com `sck` (o `sck` entra em tempo de execução, por isso não aparece num grep do HTML; a regra é coberta por `test/front/simulive.test.mjs`). Sem navegador gráfico: `chromium --headless --dump-dom "http://localhost:8080/<slug_sala>/?preview=3000" | grep -o 'href="[^"]*sck=[^"]*"'` deve imprimir o link.
 
 Antes de entregar: `git status` sem segredo; `worker/wrangler.toml` não versionado; diga ao dono o que ficou pendente (segredo não configurado, ID do player vazio, Turnstile desligado).
