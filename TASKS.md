@@ -5,7 +5,7 @@ Progresso: 100% · 1/1 WPs · próximo: teste ponta a ponta com backend real (Pe
 Verificar: node --test && node scripts/build.mjs --config examples/exemplo-a/webinario.config.json
 
 ## Objetivo
-Template repo privado: o dono manda o agente dele ler `INSTALL.md` e montar o próprio webinário simulado
+Template repo público (Chefe, 09/12): o dono manda o agente dele ler `INSTALL.md` e montar o próprio webinário simulado
 (captura, sala simulive com chat roteirizado, obrigado, ficha, Worker de comentários/leads, webhook).
 Pronto = testes verdes, build sem `{{`, repo sem nome/ID real, INSTALL seguido do zero por um agente gera sala que builda.
 
